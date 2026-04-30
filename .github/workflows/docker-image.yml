@@ -21,7 +21,7 @@ jobs:
 
         
     - name: Git Semantic Version
-      uses: paulhatch/semantic-version@5.4.0
+      uses: paulhatch/semantic-version@v5.4.0
       with:
         major_pattern: "major:"
         minor_pattern: "feat:"
@@ -42,7 +42,7 @@ jobs:
       env:
         NEW_VERSION: ${{steps.version.outputs.version}}
       run: |
-        docker build -t adrianaer7/docker-graphql:1.0.0 .
+        docker build -t adrianaer7/docker-graphql:$NEW_VERSION .
         docker build -t adrianaer7/docker-graphql:latest .
 
         
@@ -50,7 +50,7 @@ jobs:
       env:
         NEW_VERSION: ${{steps.version.outputs.version}}
       run: |
-        docker push adrianaer7/docker-graphql:1.0.0
+        docker push adrianaer7/docker-graphql:$NEW_VERSION
         docker push adrianaer7/docker-graphql:latest
 
         
