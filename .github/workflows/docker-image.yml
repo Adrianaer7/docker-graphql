@@ -1,0 +1,64 @@
+name: Docker Image CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+        
+    - name: Git Semantic Version
+      uses: paulhatch/semantic-version@latest
+      with:
+        major_pattern: "major:"
+        minor_pattern: "feat:"
+        version_format: "${major}.${minor}.${patch}-prerelease${increment}"
+      id: version
+
+        
+    - name: Docker login
+      env:
+        DOCKER_USER: ${{secrets.DOCKER_USER}}
+        DOCKER_PASSWORD: ${{secrets.DOCKER_PASSWORD}}
+      run: |
+        echo "Iniciando login"
+        docker login -u $DOCKER_USER -p $DOCKER_PASSWORD
+
+        
+    - name: Build Docker Image
+      env:
+        NEW_VERSION: ${{steps.version.outputs.version}}
+      run: |
+        docker build -t adrianaer7/docker-graphql:1.0.0 .
+        docker build -t adrianaer7/docker-graphql:latest .
+
+        
+    - name: Push Docker Image
+      env:
+        NEW_VERSION: ${{steps.version.outputs.version}}
+      run: |
+        docker push adrianaer7/docker-graphql:1.0.0
+        docker push adrianaer7/docker-graphql:latest
+
+        
+      #run: docker build . --file Dockerfile --tag my-image-name:$(date +%s)
+      #si el nuevo commit que hago al repositorio desde el repo remoto no tiene nombre, entonces aumenta el prerelease$
+      #si el nuevo commit que hago al repositorio desde el repo remoto o repo local es git commit -m "feat: nueva funcion" , entonces aumenta la version minor
+      #si el nuevo commit que hago al repositorio desde el repo remoto o repo local es git commit -m "major: nueva funcion" , entonces aumenta la version major
+      #puedo tagear las versiones asi tambien:
+      #docker build -t adrianaer7/docker-graphql:1.0.0 .
+      #docker push adrianaer7/docker-graphql:1.0.0
+      
